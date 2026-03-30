@@ -1,0 +1,1069 @@
+
+<style>
+:root{
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-bg: #0a0a0b;
+  --color-surface: #121214;
+  --color-surface-hover: #18181b;
+  --color-background-primary: #0f0f11;
+  --color-background-secondary: #161618;
+  --color-text-primary: #f4f4f5;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #71717a;
+  --color-border-tertiary: rgba(255,255,255,0.06);
+  --color-border-secondary: rgba(255,255,255,0.1);
+  --color-accent: #6ee7b7;
+  --color-accent-dim: rgba(110,231,183,0.12);
+  --border-radius-md: 6px;
+  --border-radius-lg: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font-sans);
+  color:var(--color-text-primary);
+  background:var(--color-bg);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+.wrap{max-width:720px;margin:0 auto;padding:1.25rem 1rem 2rem}
+.header{margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:1px solid var(--color-border-tertiary)}
+.header h1{
+  font-size:1.125rem;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  margin-bottom:0.35rem;
+  color:var(--color-text-primary);
+}
+.header p{font-size:0.8125rem;color:var(--color-text-tertiary);font-weight:400}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0.85rem 1rem;
+  margin-bottom:1.25rem;
+}
+@media(min-width:520px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.stat{
+  background:transparent;
+  border-radius:0;
+  padding:0.25rem 0;
+}
+.stat-label{
+  font-size:0.6875rem;
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  color: var(--color-text-tertiary);
+  margin-bottom:0.25rem;
+  font-weight:500;
+}
+.stat-val{font-size:1.125rem;font-weight:600;letter-spacing:-0.02em;color:var(--color-text-primary)}
+.prog-bar{
+  height:2px;
+  background:var(--color-border-tertiary);
+  border-radius:1px;
+  margin-bottom:1.5rem;
+  overflow:hidden;
+}
+.prog-fill{
+  height:100%;
+  background:var(--color-accent);
+  border-radius:1px;
+  transition:width 0.35s ease;
+  box-shadow:0 0 12px var(--color-accent-dim);
+}
+.controls{display:flex;gap:0.5rem;margin-bottom:1.25rem;align-items:center;flex-wrap:wrap}
+.btn-sm{
+  font-size:0.75rem;
+  font-weight:500;
+  padding:0.45rem 0.75rem;
+  border:1px solid var(--color-border-tertiary);
+  border-radius:var(--border-radius-md);
+  background:transparent;
+  color:var(--color-text-secondary);
+  cursor:pointer;
+  transition:color 0.15s, border-color 0.15s, background 0.15s;
+}
+.btn-sm:hover{
+  color:var(--color-text-primary);
+  border-color:var(--color-border-secondary);
+  background:var(--color-surface-hover);
+}
+.section-card{
+  border:1px solid var(--color-border-tertiary);
+  border-radius:var(--border-radius-lg);
+  margin-bottom:0.5rem;
+  overflow:hidden;
+  background:var(--color-surface);
+  transition:border-color 0.15s;
+}
+.section-card:hover{border-color:rgba(255,255,255,0.1)}
+.section-header{
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+  padding:0.75rem 1rem;
+  cursor:pointer;
+  user-select:none;
+  transition:background 0.15s;
+}
+.section-header:hover{background:var(--color-surface-hover)}
+.check-box{
+  width:17px;
+  height:17px;
+  border-radius:4px;
+  border:1px solid var(--color-border-secondary);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  cursor:pointer;
+  transition:border-color 0.15s, background 0.15s;
+}
+.check-box:hover{border-color:var(--color-text-tertiary)}
+.check-box.done{
+  background:var(--color-accent);
+  border-color:var(--color-accent);
+}
+.check-box.partial{
+  background:rgba(110,231,183,0.15);
+  border-color:rgba(110,231,183,0.45);
+}
+.check-icon{width:10px;height:10px;display:none}
+.done .check-icon{display:block}
+.partial-icon{width:10px;height:10px;display:none}
+.check-box.partial .check-icon{display:none!important}
+.check-box.partial .partial-icon{display:block}
+.check-icon-inline{width:9px;height:9px;display:none}
+.lec-check.done .check-icon-inline{display:block}
+.lec-check{
+  width:15px;height:15px;border-radius:3px;
+  border:1px solid var(--color-border-secondary);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;cursor:pointer;margin-top:0.1em;
+  transition:border-color 0.15s, background 0.15s;
+}
+.lec-check:hover{border-color:var(--color-text-tertiary)}
+.lec-check.done{
+  background:var(--color-accent);
+  border-color:var(--color-accent);
+}
+.lec-title-wrap{flex:1;min-width:0}
+.lec-title.done-text{color:var(--color-text-tertiary);text-decoration:line-through}
+.section-title{
+  flex:1;
+  font-size:0.8125rem;
+  font-weight:500;
+  letter-spacing:-0.01em;
+  line-height:1.4;
+}
+.section-title.done-text{color:var(--color-text-tertiary);text-decoration:line-through;font-weight:400}
+.meta-tag{
+  font-size:0.625rem;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  color:var(--color-text-tertiary);
+  background:transparent;
+  padding:0;
+  border-radius:0;
+  white-space:nowrap;
+}
+.meta-tag + .meta-tag::before{
+  content:"·";
+  margin:0 0.5rem;
+  color:var(--color-border-secondary);
+}
+.chevron{
+  font-size:0.625rem;
+  color:var(--color-text-tertiary);
+  transition:transform 0.2s ease;
+  opacity:0.7;
+}
+.chevron.open{transform:rotate(180deg)}
+.lectures{
+  border-top:1px solid var(--color-border-tertiary);
+  padding:0 1rem 0.5rem;
+  background:rgba(0,0,0,0.2);
+}
+.lecture-row{
+  display:flex;
+  align-items:flex-start;
+  gap:0.5rem;
+  padding:0.5rem 0;
+  border-bottom:1px solid var(--color-border-tertiary);
+}
+.lecture-row:last-child{border-bottom:none}
+.lec-type{
+  font-size:0.625rem;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  color:var(--color-text-tertiary);
+  width:2.75rem;
+  flex-shrink:0;
+  padding-top:0.15em;
+}
+.lec-title{font-size:0.75rem;color:var(--color-text-secondary);line-height:1.45}
+.lec-dur{font-size:0.6875rem;color:var(--color-text-tertiary);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hidden{display:none}
+.stats-today{
+  margin:0 0 1.25rem;
+  padding:1rem 1rem 0.85rem;
+  background:var(--color-surface);
+  border:1px solid var(--color-border-tertiary);
+  border-radius:var(--border-radius-lg);
+}
+.stats-today-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:0.5rem 1rem;
+  margin-bottom:0.85rem;
+}
+.stats-today-head-main{display:flex;flex-direction:column;gap:0.35rem;min-width:0}
+.stats-today-title{
+  font-size:0.6875rem;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  font-weight:600;
+  color:var(--color-text-secondary);
+}
+.stats-today-summary{
+  font-size:0.8125rem;
+  color:var(--color-text-tertiary);
+  font-weight:400;
+  line-height:1.35;
+}
+.stats-today-summary strong{
+  color:var(--color-text-primary);
+  font-weight:600;
+}
+.stats-today-date{
+  font-size:0.6875rem;
+  color:var(--color-text-tertiary);
+  font-variant-numeric:tabular-nums;
+  flex-shrink:0;
+}
+.stats-today-grid{
+  margin-bottom:0;
+  gap:0.65rem 0.85rem;
+  padding-top:0.65rem;
+  border-top:1px solid var(--color-border-tertiary);
+}
+.stats-today .stat-today .stat-val{color:var(--color-text-primary)}
+@media(min-width:520px){
+  .stats-today-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.section-card.done-today{border-left:2px solid var(--color-accent)}
+</style>
+
+<div class="wrap">
+  <div class="header">
+    <h1>AWS SAA-C03 — Course Tracker</h1>
+    <p>Track lessons inside each section — check them off as you go</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Sections</div><div class="stat-val" id="s-done">0 / 33</div></div>
+    <div class="stat"><div class="stat-label">Lessons</div><div class="stat-val" id="s-lessons">0 / 0</div></div>
+    <div class="stat"><div class="stat-label">Videos</div><div class="stat-val" id="s-videos">0 / 0</div></div>
+    <div class="stat"><div class="stat-label">Hours done</div><div class="stat-val" id="s-hrs">0h 0m</div></div>
+    <div class="stat"><div class="stat-label">Hours left</div><div class="stat-val" id="s-left">27h 15m</div></div>
+    <div class="stat"><div class="stat-label">Progress</div><div class="stat-val" id="s-pct">0%</div></div>
+  </div>
+
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+
+  <div class="stats-today">
+    <div class="stats-today-head">
+      <div class="stats-today-head-main">
+        <span class="stats-today-title">Today</span>
+        <p class="stats-today-summary" id="today-summary" aria-live="polite"><strong id="t-course-pct">0</strong>% of course completed today</p>
+      </div>
+      <span class="stats-today-date" id="today-date"></span>
+    </div>
+    <div class="stats stats-today-grid">
+      <div class="stat stat-today"><div class="stat-label">Sections</div><div class="stat-val" id="t-secs">0</div></div>
+      <div class="stat stat-today"><div class="stat-label">Study time</div><div class="stat-val" id="t-time">0m</div></div>
+      <div class="stat stat-today"><div class="stat-label">Lessons</div><div class="stat-val" id="t-lessons">0</div></div>
+      <div class="stat stat-today"><div class="stat-label">Videos</div><div class="stat-val" id="t-videos">0</div></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-sm" onclick="markAll(true)">Check all</button>
+    <button class="btn-sm" onclick="markAll(false)">Clear all</button>
+  </div>
+
+  <div id="sections-list"></div>
+</div>
+
+<script>
+const SECTIONS = [
+  {title:"Introduction - AWS Certified Solutions Architect Associate",lectures:6,mins:15,items:[
+    {type:"Video",title:"Course Introduction - AWS Certified Solutions Architect Associate",dur:"3:50"},
+    {type:"Article",title:"PLEASE READ: Lectures you can skip if you took a course from me before",dur:"1:34"},
+    {type:"Video",title:"Creating an AWS Account",dur:"3:23"},
+    {type:"Article",title:"AWS Account Activation Troubleshooting",dur:"2:05"},
+    {type:"Video",title:"Important Message",dur:"0:59"},
+    {type:"Video",title:"About your instructor",dur:"2:39"}
+  ]},
+  {title:"Code & Slides Download",lectures:1,mins:1,items:[
+    {type:"Article",title:"Slides and Code Download",dur:"0:15"}
+  ]},
+  {title:"Getting started with AWS",lectures:3,mins:13,items:[
+    {type:"Video",title:"AWS Cloud Overview - Regions & AZ",dur:"8:01"},
+    {type:"Video",title:"[Important] AWS Console UI Update",dur:"1:14"},
+    {type:"Video",title:"Tour of the AWS Console & Services in AWS",dur:"3:52"}
+  ]},
+  {title:"IAM & AWS CLI",lectures:20,mins:57,items:[
+    {type:"Video",title:"IAM Introduction: Users, Groups, Policies",dur:"3:22"},
+    {type:"Video",title:"IAM Users & Groups Hands On",dur:"6:23"},
+    {type:"Video",title:"AWS Console Simultaneous Sign-in",dur:"1:48"},
+    {type:"Video",title:"IAM Policies",dur:"2:50"},
+    {type:"Video",title:"IAM Policies Hands On",dur:"8:01"},
+    {type:"Video",title:"IAM MFA Overview",dur:"4:10"},
+    {type:"Video",title:"IAM MFA Hands On",dur:"4:01"},
+    {type:"Video",title:"AWS Access Keys, CLI and SDK",dur:"4:03"},
+    {type:"Video",title:"AWS CLI Setup on Windows",dur:"1:45"},
+    {type:"Video",title:"AWS CLI Setup on Mac OS X",dur:"1:28"},
+    {type:"Video",title:"AWS CLI Setup on Linux",dur:"1:30"},
+    {type:"Video",title:"AWS CLI Hands On",dur:"3:50"},
+    {type:"Article",title:"AWS CloudShell: Region Availability",dur:"0:12"},
+    {type:"Video",title:"AWS CloudShell",dur:"3:53"},
+    {type:"Video",title:"IAM Roles for AWS Services",dur:"1:39"},
+    {type:"Video",title:"IAM Roles Hands On",dur:"2:05"},
+    {type:"Video",title:"IAM Security Tools",dur:"0:54"},
+    {type:"Video",title:"IAM Security Tools Hands On",dur:"2:23"},
+    {type:"Video",title:"IAM Best Practices",dur:"1:29"},
+    {type:"Quiz",title:"IAM & AWS CLI Quiz",dur:""}
+  ]},
+  {title:"EC2 Fundamentals",lectures:16,mins:99,items:[
+    {type:"Video",title:"AWS Budget Setup",dur:"5:05"},
+    {type:"Video",title:"EC2 Basics",dur:"3:32"},
+    {type:"Video",title:"Create an EC2 Instance with EC2 User Data to have a Website Hands On",dur:"13:48"},
+    {type:"Video",title:"EC2 Instance Types Basics",dur:"5:43"},
+    {type:"Video",title:"Security Groups & Classic Ports Overview",dur:"7:18"},
+    {type:"Video",title:"Security Groups Hands On",dur:"4:45"},
+    {type:"Video",title:"SSH Overview",dur:"2:47"},
+    {type:"Video",title:"How to SSH using Linux or Mac",dur:"7:05"},
+    {type:"Video",title:"How to SSH using Windows",dur:"6:08"},
+    {type:"Video",title:"How to SSH using Windows 10",dur:"5:01"},
+    {type:"Article",title:"SSH Troubleshooting",dur:"1:23"},
+    {type:"Video",title:"EC2 Instance Connect",dur:"3:15"},
+    {type:"Video",title:"EC2 Instance Roles Demo",dur:"4:19"},
+    {type:"Video",title:"EC2 Instance Purchasing Options",dur:"9:48"},
+    {type:"Video",title:"Spot Instances & Spot Fleet",dur:"9:41"},
+    {type:"Quiz",title:"EC2 Fundamentals Quiz",dur:""}
+  ]},
+  {title:"EC2 - Solutions Architect Associate Level",lectures:9,mins:34,items:[
+    {type:"Video",title:"Private vs Public vs Elastic IP",dur:"4:42"},
+    {type:"Video",title:"Private vs Public vs Elastic IP Hands On",dur:"6:06"},
+    {type:"Video",title:"EC2 Placement Groups",dur:"5:50"},
+    {type:"Video",title:"EC2 Placement Groups - Hands On",dur:"1:42"},
+    {type:"Video",title:"Elastic Network Interfaces (ENI) - Overview",dur:"2:15"},
+    {type:"Video",title:"Elastic Network Interfaces (ENI) - Hands On",dur:"5:23"},
+    {type:"Article",title:"ENI - Extra Reading",dur:"0:21"},
+    {type:"Video",title:"EC2 Hibernate",dur:"3:12"},
+    {type:"Quiz",title:"EC2 SAA Level Quiz",dur:""}
+  ]},
+  {title:"EC2 Instance Storage",lectures:14,mins:59,items:[
+    {type:"Video",title:"EBS Overview",dur:"4:47"},
+    {type:"Video",title:"EBS Hands On",dur:"5:34"},
+    {type:"Video",title:"EBS Snapshots",dur:"2:08"},
+    {type:"Video",title:"EBS Snapshots - Hands On",dur:"3:38"},
+    {type:"Video",title:"AMI Overview",dur:"2:45"},
+    {type:"Video",title:"AMI Hands On",dur:"4:59"},
+    {type:"Video",title:"EC2 Instance Store",dur:"2:47"},
+    {type:"Video",title:"EBS Volume Types",dur:"5:03"},
+    {type:"Video",title:"EBS Multi-Attach",dur:"1:45"},
+    {type:"Video",title:"EBS Encryption",dur:"3:47"},
+    {type:"Video",title:"Amazon EFS",dur:"5:18"},
+    {type:"Video",title:"Amazon EFS - Hands On",dur:"13:05"},
+    {type:"Video",title:"EFS vs EBS",dur:"2:11"},
+    {type:"Quiz",title:"EC2 Data Management Quiz",dur:""}
+  ]},
+  {title:"High Availability and Scalability: ELB & ASG",lectures:17,mins:94,items:[
+    {type:"Video",title:"High Availability and Scalability",dur:"5:05"},
+    {type:"Video",title:"Elastic Load Balancing (ELB) Overview",dur:"6:15"},
+    {type:"Video",title:"Application Load Balancer (ALB)",dur:"5:49"},
+    {type:"Video",title:"Application Load Balancer (ALB) - Hands On - Part 1",dur:"8:34"},
+    {type:"Video",title:"Application Load Balancer (ALB) - Hands On - Part 2",dur:"5:37"},
+    {type:"Video",title:"Network Load Balancer (NLB)",dur:"3:24"},
+    {type:"Video",title:"Network Load Balancer (NLB) - Hands On",dur:"6:03"},
+    {type:"Video",title:"Gateway Load Balancer (GWLB)",dur:"3:47"},
+    {type:"Video",title:"Elastic Load Balancer - Sticky Sessions",dur:"5:51"},
+    {type:"Video",title:"Elastic Load Balancer - Cross Zone Load Balancing",dur:"5:53"},
+    {type:"Video",title:"Elastic Load Balancer - SSL Certificates",dur:"6:04"},
+    {type:"Video",title:"Elastic Load Balancer - SSL Certificates - Hands On",dur:"1:59"},
+    {type:"Video",title:"Elastic Load Balancer - Connection Draining",dur:"2:22"},
+    {type:"Video",title:"Auto Scaling Groups (ASG) Overview",dur:"4:42"},
+    {type:"Video",title:"Auto Scaling Groups Hands On",dur:"8:56"},
+    {type:"Video",title:"Auto Scaling Groups - Scaling Policies",dur:"4:23"},
+    {type:"Quiz",title:"High Availability & Scalability Quiz",dur:""}
+  ]},
+  {title:"AWS Fundamentals: RDS + Aurora + ElastiCache",lectures:14,mins:70,items:[
+    {type:"Video",title:"Amazon RDS Overview",dur:"3:38"},
+    {type:"Video",title:"RDS Read Replicas vs Multi AZ",dur:"7:22"},
+    {type:"Video",title:"Amazon RDS Hands On",dur:"8:41"},
+    {type:"Video",title:"RDS Custom for Oracle and Microsoft SQL Server",dur:"1:49"},
+    {type:"Video",title:"Amazon Aurora",dur:"6:27"},
+    {type:"Video",title:"Amazon Aurora - Hands On",dur:"8:22"},
+    {type:"Video",title:"Amazon Aurora - Advanced Concepts",dur:"7:31"},
+    {type:"Video",title:"RDS & Aurora - Backup and Monitoring",dur:"5:36"},
+    {type:"Video",title:"RDS Security",dur:"2:32"},
+    {type:"Video",title:"RDS Proxy",dur:"4:32"},
+    {type:"Video",title:"ElastiCache Overview",dur:"4:42"},
+    {type:"Video",title:"ElastiCache Hands On",dur:"5:00"},
+    {type:"Video",title:"ElastiCache for Solution Architects",dur:"3:00"},
+    {type:"Quiz",title:"RDS, Aurora, & ElastiCache Quiz",dur:""}
+  ]},
+  {title:"Route 53",lectures:20,mins:85,items:[
+    {type:"Video",title:"What is a DNS?",dur:"6:24"},
+    {type:"Video",title:"Route 53 Overview",dur:"6:18"},
+    {type:"Video",title:"Route 53 - Registering a domain",dur:"3:24"},
+    {type:"Video",title:"Route 53 - Creating our first records",dur:"3:56"},
+    {type:"Video",title:"Route 53 - EC2 Setup",dur:"5:40"},
+    {type:"Video",title:"Route 53 - TTL",dur:"5:28"},
+    {type:"Video",title:"Route 53 CNAME vs Alias",dur:"7:00"},
+    {type:"Video",title:"Routing Policy - Simple",dur:"4:05"},
+    {type:"Video",title:"Routing Policy - Weighted",dur:"5:02"},
+    {type:"Video",title:"Routing Policy - Latency",dur:"4:39"},
+    {type:"Video",title:"Route 53 - Health Checks",dur:"4:54"},
+    {type:"Video",title:"Route 53 - Health Checks Hands On",dur:"4:39"},
+    {type:"Video",title:"Routing Policy - Failover",dur:"4:12"},
+    {type:"Video",title:"Routing Policy - Geolocation",dur:"4:14"},
+    {type:"Video",title:"Routing Policy - Geoproximity",dur:"3:21"},
+    {type:"Video",title:"Routing Policy - IP-based",dur:"1:45"},
+    {type:"Video",title:"Routing Policy - Multi Value",dur:"3:42"},
+    {type:"Video",title:"3rd Party Domains & Route 53",dur:"2:24"},
+    {type:"Video",title:"Route 53 Resolvers & Hybrid DNS",dur:"2:56"},
+    {type:"Quiz",title:"Route 53 Quiz",dur:""}
+  ]},
+  {title:"Classic Solutions Architecture Discussions",lectures:7,mins:43,items:[
+    {type:"Video",title:"Solutions Architecture Discussions Overview",dur:"1:12"},
+    {type:"Video",title:"WhatsTheTime.com",dur:"11:13"},
+    {type:"Video",title:"MyClothes.com",dur:"9:38"},
+    {type:"Video",title:"MyWordPress.com",dur:"4:37"},
+    {type:"Video",title:"Instantiating applications quickly",dur:"2:53"},
+    {type:"Video",title:"Beanstalk Overview",dur:"5:10"},
+    {type:"Video",title:"Beanstalk Hands On",dur:"8:21"}
+  ]},
+  {title:"Amazon S3 Introduction",lectures:14,mins:50,items:[
+    {type:"Video",title:"S3 Overview",dur:"5:06"},
+    {type:"Video",title:"S3 Hands On",dur:"7:02"},
+    {type:"Video",title:"S3 Security: Bucket Policy",dur:"5:03"},
+    {type:"Video",title:"S3 Security: Bucket Policy Hands On",dur:"3:16"},
+    {type:"Video",title:"S3 Website Overview",dur:"1:07"},
+    {type:"Video",title:"S3 Website Hands On",dur:"1:58"},
+    {type:"Video",title:"S3 Versioning",dur:"1:13"},
+    {type:"Video",title:"S3 Versioning - Hands On",dur:"4:17"},
+    {type:"Video",title:"S3 Replication",dur:"1:25"},
+    {type:"Video",title:"S3 Replication Notes",dur:"0:57"},
+    {type:"Video",title:"S3 Replication - Hands On",dur:"6:29"},
+    {type:"Video",title:"S3 Storage Classes Overview",dur:"6:12"},
+    {type:"Video",title:"S3 Storage Classes Hands On",dur:"3:37"},
+    {type:"Quiz",title:"Amazon S3 Quiz",dur:""}
+  ]},
+  {title:"Advanced Amazon S3",lectures:8,mins:30,items:[
+    {type:"Video",title:"S3 Lifecycle Rules (with S3 Analytics)",dur:"4:20"},
+    {type:"Video",title:"S3 Lifecycle Rules - Hands On",dur:"2:24"},
+    {type:"Video",title:"S3 Requester Pays",dur:"1:38"},
+    {type:"Video",title:"S3 Event Notifications",dur:"3:30"},
+    {type:"Video",title:"S3 Event Notifications - Hands On",dur:"5:42"},
+    {type:"Video",title:"S3 Performance",dur:"4:53"},
+    {type:"Video",title:"S3 Batch Operations",dur:"2:01"},
+    {type:"Video",title:"S3 Storage Lens",dur:"5:38"}
+  ]},
+  {title:"Amazon S3 Security",lectures:15,mins:53,items:[
+    {type:"Video",title:"S3 Encryption",dur:"7:31"},
+    {type:"Article",title:"About DSSE-KMS",dur:"0:18"},
+    {type:"Video",title:"S3 Encryption - Hands On",dur:"4:54"},
+    {type:"Video",title:"S3 Default Encryption",dur:"1:23"},
+    {type:"Video",title:"S3 CORS",dur:"4:19"},
+    {type:"Video",title:"S3 CORS Hands On",dur:"7:23"},
+    {type:"Video",title:"S3 MFA Delete",dur:"1:24"},
+    {type:"Video",title:"S3 MFA Delete Hands On",dur:"6:25"},
+    {type:"Video",title:"S3 Access Logs",dur:"1:16"},
+    {type:"Video",title:"S3 Access Logs - Hands On",dur:"3:32"},
+    {type:"Video",title:"S3 Pre-signed URLs",dur:"1:50"},
+    {type:"Video",title:"S3 Pre-signed URLs - Hands On",dur:"1:48"},
+    {type:"Video",title:"Glacier Vault Lock & S3 Object Lock",dur:"4:13"},
+    {type:"Video",title:"S3 Access Points",dur:"3:34"},
+    {type:"Quiz",title:"Amazon S3 Security Quiz",dur:""}
+  ]},
+  {title:"CloudFront & AWS Global Accelerator",lectures:7,mins:33,items:[
+    {type:"Video",title:"CloudFront Overview",dur:"5:22"},
+    {type:"Video",title:"CloudFront with S3 - Hands On",dur:"5:38"},
+    {type:"Video",title:"CloudFront - ALB/EC2 as an Origin",dur:"2:36"},
+    {type:"Video",title:"CloudFront - Geo Restriction",dur:"1:39"},
+    {type:"Video",title:"CloudFront - Cache Invalidation",dur:"2:40"},
+    {type:"Video",title:"AWS Global Accelerator - Overview",dur:"6:06"},
+    {type:"Video",title:"AWS Global Accelerator - Hands On",dur:"8:49"}
+  ]},
+  {title:"AWS Storage Extras",lectures:10,mins:38,items:[
+    {type:"Video",title:"AWS Snow Family Overview",dur:"2:54"},
+    {type:"Video",title:"AWS Snow Family Hands On",dur:"2:17"},
+    {type:"Video",title:"Architecture: Snowball into Glacier",dur:"0:37"},
+    {type:"Video",title:"Amazon FSx",dur:"8:22"},
+    {type:"Video",title:"Amazon FSx - Hands On",dur:"2:56"},
+    {type:"Video",title:"Storage Gateway Overview",dur:"8:06"},
+    {type:"Video",title:"Storage Gateway Hands On",dur:"2:07"},
+    {type:"Video",title:"AWS Transfer Family",dur:"2:19"},
+    {type:"Video",title:"DataSync - Overview",dur:"4:45"},
+    {type:"Video",title:"All AWS Storage Options Compared",dur:"3:34"}
+  ]},
+  {title:"Decoupling applications: SQS, SNS, Kinesis, Active MQ",lectures:16,mins:81,items:[
+    {type:"Video",title:"Introduction to Messaging",dur:"2:45"},
+    {type:"Video",title:"Amazon SQS - Standard Queues Overview",dur:"10:33"},
+    {type:"Video",title:"SQS - Standard Queue Hands On",dur:"6:27"},
+    {type:"Video",title:"SQS - Message Visibility Timeout",dur:"5:18"},
+    {type:"Video",title:"SQS - Long Polling",dur:"1:29"},
+    {type:"Video",title:"SQS - FIFO Queues",dur:"3:28"},
+    {type:"Video",title:"SQS + Auto Scaling Group",dur:"4:33"},
+    {type:"Video",title:"Amazon Simple Notification Service (AWS SNS)",dur:"4:18"},
+    {type:"Video",title:"SNS and SQS - Fan Out Pattern",dur:"5:56"},
+    {type:"Video",title:"SNS - Hands On",dur:"4:35"},
+    {type:"Video",title:"Amazon Kinesis Data Streams",dur:"4:12"},
+    {type:"Video",title:"Amazon Kinesis Data Streams - Hands On",dur:"9:38"},
+    {type:"Video",title:"Amazon Data Firehose",dur:"4:03"},
+    {type:"Video",title:"Amazon Data Firehose - Hands On",dur:"7:52"},
+    {type:"Video",title:"SQS vs SNS vs Kinesis",dur:"3:00"},
+    {type:"Video",title:"Amazon MQ",dur:"2:42"}
+  ]},
+  {title:"Containers on AWS: ECS, Fargate, ECR & EKS",lectures:13,mins:55,items:[
+    {type:"Video",title:"Docker Introduction",dur:"5:10"},
+    {type:"Video",title:"Amazon ECS",dur:"6:43"},
+    {type:"Video",title:"Creating ECS Cluster - Hands On",dur:"5:56"},
+    {type:"Video",title:"Creating ECS Service - Hands On",dur:"9:45"},
+    {type:"Video",title:"Amazon ECS - Auto Scaling",dur:"3:21"},
+    {type:"Video",title:"Amazon ECS - Solutions Architectures",dur:"3:09"},
+    {type:"Video",title:"Amazon ECS - Clean Up - Hands On",dur:"1:26"},
+    {type:"Video",title:"Amazon ECR",dur:"1:38"},
+    {type:"Video",title:"Amazon EKS - Overview",dur:"3:58"},
+    {type:"Video",title:"Amazon EKS - Hands On",dur:"6:50"},
+    {type:"Video",title:"AWS App Runner",dur:"1:39"},
+    {type:"Video",title:"AWS App Runner - Hands On",dur:"3:59"},
+    {type:"Video",title:"AWS App2Container",dur:"1:42"}
+  ]},
+  {title:"Serverless Overviews from a Solution Architect Perspective",lectures:18,mins:83,items:[
+    {type:"Article",title:"About the Serverless Section",dur:"0:21"},
+    {type:"Video",title:"Serverless Introduction",dur:"2:19"},
+    {type:"Video",title:"Lambda Overview",dur:"7:08"},
+    {type:"Video",title:"Lambda Hands-On",dur:"6:37"},
+    {type:"Video",title:"Lambda Limits",dur:"1:44"},
+    {type:"Video",title:"Lambda Concurrency",dur:"6:01"},
+    {type:"Video",title:"Lambda Concurrency - Hands On",dur:"2:39"},
+    {type:"Video",title:"Lambda SnapStart",dur:"1:21"},
+    {type:"Video",title:"Lambda@Edge & CloudFront Functions",dur:"5:38"},
+    {type:"Video",title:"Lambda in VPC",dur:"3:12"},
+    {type:"Video",title:"RDS - Invoking Lambda & Event Notifications",dur:"2:35"},
+    {type:"Video",title:"Amazon DynamoDB",dur:"5:21"},
+    {type:"Video",title:"Amazon DynamoDB - Hands-On",dur:"4:47"},
+    {type:"Video",title:"Amazon DynamoDB - Advanced Features",dur:"8:34"},
+    {type:"Video",title:"API Gateway Overview",dur:"6:37"},
+    {type:"Video",title:"API Gateway Basics Hands-On",dur:"10:19"},
+    {type:"Video",title:"Step Functions",dur:"1:32"},
+    {type:"Video",title:"Amazon Cognito Overview",dur:"6:32"}
+  ]},
+  {title:"Serverless Solution Architecture Discussions",lectures:4,mins:16,items:[
+    {type:"Video",title:"Mobile Application: MyTodoList",dur:"4:45"},
+    {type:"Video",title:"Serverless Website: MyBlog.com",dur:"5:38"},
+    {type:"Video",title:"MicroServices Architecture",dur:"3:51"},
+    {type:"Video",title:"Software updates distribution",dur:"2:09"}
+  ]},
+  {title:"Databases in AWS",lectures:10,mins:25,items:[
+    {type:"Video",title:"Choosing the right database",dur:"3:21"},
+    {type:"Video",title:"RDS",dur:"2:49"},
+    {type:"Video",title:"Aurora",dur:"2:41"},
+    {type:"Video",title:"ElastiCache",dur:"1:43"},
+    {type:"Video",title:"DynamoDB",dur:"3:43"},
+    {type:"Video",title:"S3",dur:"2:50"},
+    {type:"Video",title:"DocumentDB",dur:"1:15"},
+    {type:"Video",title:"Neptune",dur:"2:54"},
+    {type:"Video",title:"Keyspaces (for Apache Cassandra)",dur:"1:22"},
+    {type:"Video",title:"Timestream",dur:"2:17"}
+  ]},
+  {title:"Data & Analytics",lectures:12,mins:48,items:[
+    {type:"Video",title:"Athena",dur:"5:27"},
+    {type:"Video",title:"Athena Hands On",dur:"5:43"},
+    {type:"Video",title:"Redshift",dur:"6:44"},
+    {type:"Video",title:"OpenSearch (ex: ElasticSearch)",dur:"3:51"},
+    {type:"Video",title:"EMR",dur:"2:47"},
+    {type:"Video",title:"QuickSight",dur:"3:59"},
+    {type:"Video",title:"Glue",dur:"4:04"},
+    {type:"Video",title:"Lake Formation",dur:"4:06"},
+    {type:"Video",title:"Amazon Managed Service for Apache Flink",dur:"1:41"},
+    {type:"Video",title:"Amazon Managed Service for Apache Flink - Hands On",dur:"2:03"},
+    {type:"Video",title:"MSK - Managed Streaming for Apache Kafka",dur:"3:50"},
+    {type:"Video",title:"Big Data Ingestion Pipeline",dur:"4:11"}
+  ]},
+  {title:"Machine Learning",lectures:12,mins:26,items:[
+    {type:"Video",title:"Rekognition Overview",dur:"3:46"},
+    {type:"Video",title:"Transcribe Overview",dur:"2:56"},
+    {type:"Video",title:"Polly Overview",dur:"4:12"},
+    {type:"Video",title:"Translate Overview",dur:"0:35"},
+    {type:"Video",title:"Lex + Connect Overview",dur:"1:55"},
+    {type:"Video",title:"Comprehend Overview",dur:"1:48"},
+    {type:"Video",title:"Comprehend Medical Overview",dur:"2:04"},
+    {type:"Video",title:"SageMaker AI Overview",dur:"3:29"},
+    {type:"Video",title:"Kendra Overview",dur:"1:22"},
+    {type:"Video",title:"Personalize Overview",dur:"1:36"},
+    {type:"Video",title:"Textract Overview",dur:"0:56"},
+    {type:"Video",title:"Machine Learning Summary",dur:"1:06"}
+  ]},
+  {title:"AWS Monitoring & Audit: CloudWatch, CloudTrail & Config",lectures:18,mins:75,items:[
+    {type:"Video",title:"AWS Monitoring - Section Introduction",dur:"0:38"},
+    {type:"Video",title:"CloudWatch Metrics",dur:"4:09"},
+    {type:"Video",title:"CloudWatch Logs",dur:"6:01"},
+    {type:"Video",title:"CloudWatch Logs - Hands On",dur:"5:09"},
+    {type:"Video",title:"CloudWatch Logs - Live Tail - Hands On",dur:"2:00"},
+    {type:"Video",title:"CloudWatch Agent & CloudWatch Logs Agent",dur:"3:16"},
+    {type:"Video",title:"CloudWatch Alarms",dur:"4:13"},
+    {type:"Video",title:"CloudWatch Alarms Hands On",dur:"4:38"},
+    {type:"Video",title:"CloudWatch Network Synthetic Monitor",dur:"1:00"},
+    {type:"Video",title:"EventBridge Overview (formerly CloudWatch Events)",dur:"6:59"},
+    {type:"Video",title:"Amazon EventBridge - Hands On",dur:"5:58"},
+    {type:"Video",title:"CloudWatch Insights and Operational Visibility",dur:"5:38"},
+    {type:"Video",title:"CloudTrail Overview",dur:"5:42"},
+    {type:"Video",title:"CloudTrail Hands On",dur:"1:30"},
+    {type:"Video",title:"CloudTrail - EventBridge Integration",dur:"1:38"},
+    {type:"Video",title:"AWS Config - Overview",dur:"4:44"},
+    {type:"Video",title:"AWS Config - Hands On",dur:"9:37"},
+    {type:"Video",title:"CloudTrail vs CloudWatch vs Config",dur:"2:29"}
+  ]},
+  {title:"Identity and Access Management (IAM) - Advanced",lectures:10,mins:49,items:[
+    {type:"Video",title:"Organizations - Overview",dur:"6:30"},
+    {type:"Video",title:"Organizations - Hands On",dur:"9:59"},
+    {type:"Video",title:"Organizations - Tag Policies",dur:"1:26"},
+    {type:"Video",title:"IAM - Advanced Policies",dur:"4:16"},
+    {type:"Video",title:"IAM - Resource-based Policies vs IAM Roles",dur:"3:37"},
+    {type:"Video",title:"IAM - Policy Evaluation Logic",dur:"6:50"},
+    {type:"Video",title:"AWS IAM Identity Center",dur:"6:45"},
+    {type:"Video",title:"AWS Directory Services",dur:"5:58"},
+    {type:"Video",title:"AWS Directory Services - Hands On",dur:"1:19"},
+    {type:"Video",title:"AWS Control Tower",dur:"2:48"}
+  ]},
+  {title:"AWS Security & Encryption: KMS, SSM Parameter Store, Shield, WAF",lectures:21,mins:85,items:[
+    {type:"Video",title:"AWS Security - Section Introduction",dur:"0:44"},
+    {type:"Video",title:"Encryption 101",dur:"3:59"},
+    {type:"Video",title:"KMS Overview",dur:"7:28"},
+    {type:"Video",title:"KMS Hands On w/ CLI",dur:"9:31"},
+    {type:"Video",title:"KMS - Multi-Region Keys",dur:"6:11"},
+    {type:"Video",title:"S3 Replication with Encryption",dur:"1:40"},
+    {type:"Video",title:"Encrypted AMI Sharing Process",dur:"1:33"},
+    {type:"Video",title:"SSM Parameter Store Overview",dur:"4:16"},
+    {type:"Video",title:"SSM Parameter Store Hands On (CLI)",dur:"6:55"},
+    {type:"Video",title:"AWS Secrets Manager - Overview",dur:"2:10"},
+    {type:"Video",title:"AWS Secrets Manager - Hands On",dur:"4:00"},
+    {type:"Video",title:"AWS Certificate Manager (ACM)",dur:"8:00"},
+    {type:"Video",title:"AWS CloudHSM",dur:"4:46"},
+    {type:"Video",title:"Web Application Firewall (WAF)",dur:"3:01"},
+    {type:"Video",title:"Shield - DDoS Protection",dur:"2:04"},
+    {type:"Video",title:"Firewall Manager",dur:"2:42"},
+    {type:"Video",title:"WAF & Shield - Hands On",dur:"4:21"},
+    {type:"Video",title:"DDoS Protection Best Practices",dur:"5:53"},
+    {type:"Video",title:"Amazon GuardDuty",dur:"2:32"},
+    {type:"Video",title:"Amazon Inspector",dur:"2:28"},
+    {type:"Video",title:"Amazon Macie",dur:"1:03"}
+  ]},
+  {title:"Networking - VPC",lectures:37,mins:158,items:[
+    {type:"Video",title:"Section Introduction",dur:"1:05"},
+    {type:"Video",title:"CIDR, Private vs Public IP",dur:"6:40"},
+    {type:"Video",title:"Default VPC Overview",dur:"5:24"},
+    {type:"Video",title:"VPC Overview",dur:"1:10"},
+    {type:"Video",title:"VPC Hands On",dur:"2:08"},
+    {type:"Video",title:"Subnet Overview",dur:"1:40"},
+    {type:"Video",title:"Subnet Hands On",dur:"3:53"},
+    {type:"Video",title:"Internet Gateways & Route Tables",dur:"1:13"},
+    {type:"Video",title:"Internet Gateways & Route Tables Hands On",dur:"7:02"},
+    {type:"Video",title:"Bastion Hosts",dur:"2:41"},
+    {type:"Video",title:"Bastion Hosts Hands On",dur:"5:02"},
+    {type:"Video",title:"NAT Instances",dur:"3:41"},
+    {type:"Video",title:"NAT Instances Hands On",dur:"5:58"},
+    {type:"Video",title:"NAT Gateways",dur:"3:47"},
+    {type:"Video",title:"NAT Gateways Hands On",dur:"3:03"},
+    {type:"Video",title:"NACL & Security Groups",dur:"10:43"},
+    {type:"Video",title:"NACL & Security Groups Hands On",dur:"6:32"},
+    {type:"Video",title:"VPC Peering",dur:"2:06"},
+    {type:"Video",title:"VPC Peering Hands On",dur:"5:47"},
+    {type:"Video",title:"VPC Endpoints",dur:"5:45"},
+    {type:"Video",title:"VPC Endpoints Hands On",dur:"6:40"},
+    {type:"Video",title:"VPC Flow Logs",dur:"4:16"},
+    {type:"Video",title:"VPC Flow Logs Hands On + Athena",dur:"10:11"},
+    {type:"Video",title:"Site to Site VPN, Virtual Private Gateway & Customer Gateway",dur:"3:57"},
+    {type:"Video",title:"Site to Site VPN, Virtual Private Gateway & Customer Gateway Hands On",dur:"1:54"},
+    {type:"Video",title:"Direct Connect & Direct Connect Gateway",dur:"6:36"},
+    {type:"Video",title:"Direct Connect + Site to Site VPN",dur:"1:00"},
+    {type:"Video",title:"Transit Gateway",dur:"5:10"},
+    {type:"Video",title:"VPC Traffic Mirroring",dur:"2:10"},
+    {type:"Video",title:"IPv6 for VPC",dur:"3:19"},
+    {type:"Video",title:"IPv6 for VPC - Hands On",dur:"3:48"},
+    {type:"Video",title:"Egress Only Internet Gateway",dur:"3:08"},
+    {type:"Video",title:"Egress Only Internet Gateway Hands On",dur:"1:00"},
+    {type:"Video",title:"Section Cleanup",dur:"2:22"},
+    {type:"Video",title:"VPC Section Summary",dur:"5:06"},
+    {type:"Video",title:"Networking Costs in AWS",dur:"9:17"},
+    {type:"Video",title:"AWS Network Firewall",dur:"3:00"}
+  ]},
+  {title:"Disaster Recovery & Migrations",lectures:11,mins:44,items:[
+    {type:"Video",title:"Disaster Recovery in AWS",dur:"11:28"},
+    {type:"Video",title:"Elastic Disaster Recovery (DRS)",dur:"1:48"},
+    {type:"Video",title:"Database Migration Service (DMS)",dur:"5:14"},
+    {type:"Video",title:"Database Migration Service (DMS) - Hands On",dur:"4:34"},
+    {type:"Video",title:"RDS & Aurora Migrations",dur:"2:34"},
+    {type:"Video",title:"On-Premises Strategies with AWS",dur:"3:04"},
+    {type:"Video",title:"AWS Backup",dur:"3:10"},
+    {type:"Video",title:"AWS Backup - Hands On",dur:"4:25"},
+    {type:"Video",title:"Application Migration Service (MGN)",dur:"3:03"},
+    {type:"Video",title:"Transferring Large Datasets into AWS",dur:"2:54"},
+    {type:"Video",title:"VMware Cloud on AWS",dur:"1:48"}
+  ]},
+  {title:"More Solution Architectures",lectures:5,mins:27,items:[
+    {type:"Video",title:"Event Processing in AWS",dur:"5:40"},
+    {type:"Video",title:"Caching Strategies in AWS",dur:"3:03"},
+    {type:"Video",title:"Blocking an IP Address in AWS",dur:"5:05"},
+    {type:"Video",title:"High Performance Computing (HPC) on AWS",dur:"6:45"},
+    {type:"Video",title:"EC2 Instance High Availability",dur:"6:49"}
+  ]},
+  {title:"Other Services",lectures:15,mins:48,items:[
+    {type:"Video",title:"Other Services Section Introduction",dur:"0:36"},
+    {type:"Video",title:"CloudFormation Intro",dur:"3:31"},
+    {type:"Video",title:"CloudFormation - Hands On",dur:"8:32"},
+    {type:"Video",title:"CloudFormation - Service Role",dur:"3:21"},
+    {type:"Video",title:"Amazon SES",dur:"1:20"},
+    {type:"Video",title:"Amazon Pinpoint",dur:"1:52"},
+    {type:"Video",title:"SSM Session Manager",dur:"5:45"},
+    {type:"Video",title:"SSM Other Services",dur:"4:31"},
+    {type:"Video",title:"AWS Cost Explorer",dur:"2:09"},
+    {type:"Video",title:"AWS Cost Anomaly Detection",dur:"1:10"},
+    {type:"Video",title:"AWS Outposts",dur:"2:38"},
+    {type:"Video",title:"AWS Batch",dur:"3:08"},
+    {type:"Video",title:"Amazon AppFlow",dur:"1:23"},
+    {type:"Video",title:"AWS Amplify",dur:"1:59"},
+    {type:"Video",title:"Instance Scheduler on AWS",dur:"5:41"}
+  ]},
+  {title:"WhitePapers and Architectures - AWS Certified Solutions Architect Associate",lectures:4,mins:15,items:[
+    {type:"Video",title:"WhitePaper Section Introduction",dur:"0:53"},
+    {type:"Video",title:"AWS Well-Architected Framework & Well-Architected Tool",dur:"6:07"},
+    {type:"Video",title:"AWS Trusted Advisor Overview + Hands-On",dur:"3:18"},
+    {type:"Video",title:"Examples of Architecture - AWS Certified Solutions Architect Associate",dur:"4:18"}
+  ]},
+  {title:"Preparing for the Exam + Practice Exam",lectures:8,mins:17,items:[
+    {type:"Video",title:"Exam Preparation - Section Introduction",dur:"0:31"},
+    {type:"Video",title:"State of Learning Checkpoint - AWS Certified Solutions Architect Associate",dur:"4:22"},
+    {type:"Video",title:"Exam Tips - AWS Certified Solutions Architect Associate",dur:"3:24"},
+    {type:"Article",title:"Links to Whitepapers",dur:"0:07"},
+    {type:"Video",title:"Exam Walkthrough and Signup",dur:"4:37"},
+    {type:"Video",title:"Save 50% on your AWS Exam Cost!",dur:"1:10"},
+    {type:"Video",title:"Get an Extra 30 Minutes on your AWS Exam",dur:"1:04"},
+    {type:"Video",title:"How does the exam work?",dur:"1:40"}
+  ]},
+  {title:"Congratulations - AWS Certified Solutions Architect Associate",lectures:3,mins:9,items:[
+    {type:"Video",title:"AWS Certification Paths",dur:"6:05"},
+    {type:"Video",title:"Congratulations",dur:"1:36"},
+    {type:"Article",title:"Bonus Lecture",dur:"1:04"}
+  ]}
+];
+
+const STORAGE_KEY = 'aws_saa_progress';
+const TOTAL_MINS = SECTIONS.reduce((a,s)=>a+s.mins,0);
+const TOTAL_ITEMS = SECTIONS.reduce((a,s)=>a+s.items.length,0);
+const TOTAL_VIDEOS = SECTIONS.reduce((a,s)=>a+s.items.filter(it=>it.type==='Video').length,0);
+let itemDone = [];
+let itemCompletedAt = [];
+let openSections = new Set();
+
+function emptyItemState(){
+  return SECTIONS.map(s=>s.items.map(()=>false));
+}
+function emptyItemTimes(){
+  return SECTIONS.map(s=>s.items.map(()=>null));
+}
+function itemWeightMins(i,j){
+  const n = SECTIONS[i].items.length;
+  return n > 0 ? SECTIONS[i].mins / n : 0;
+}
+function sectionComplete(i){
+  return SECTIONS[i].items.every((_,j)=>itemDone[i][j]);
+}
+function sectionSome(i){
+  return SECTIONS[i].items.some((_,j)=>itemDone[i][j]);
+}
+
+function normalizeItemState(d){
+  const itemDone = emptyItemState();
+  const itemCompletedAt = emptyItemTimes();
+  if(!d || typeof d !== 'object') return { itemDone, itemCompletedAt };
+  if(Array.isArray(d.itemDone)){
+    for(let i=0;i<SECTIONS.length;i++){
+      const row = d.itemDone[i];
+      if(!Array.isArray(row)) continue;
+      for(let j=0;j<SECTIONS[i].items.length;j++) itemDone[i][j] = !!row[j];
+    }
+    if(Array.isArray(d.itemCompletedAt)){
+      for(let i=0;i<SECTIONS.length;i++){
+        const row = d.itemCompletedAt[i];
+        if(!Array.isArray(row)) continue;
+        for(let j=0;j<SECTIONS[i].items.length;j++){
+          const x = row[j];
+          if(typeof x === 'string' && x) itemCompletedAt[i][j] = x;
+        }
+      }
+    }
+  }else if(Array.isArray(d.checked)){
+    for(let i=0;i<SECTIONS.length;i++){
+      if(!d.checked[i]) continue;
+      const ca = Array.isArray(d.completedAt) && typeof d.completedAt[i] === 'string' ? d.completedAt[i] : null;
+      for(let j=0;j<SECTIONS[i].items.length;j++){
+        itemDone[i][j] = true;
+        itemCompletedAt[i][j] = ca;
+      }
+    }
+  }
+  for(let i=0;i<SECTIONS.length;i++)
+    for(let j=0;j<SECTIONS[i].items.length;j++)
+      if(!itemDone[i][j]) itemCompletedAt[i][j] = null;
+  return { itemDone, itemCompletedAt };
+}
+
+function mergeItemProgress(a,b){
+  const empty = { itemDone: emptyItemState(), itemCompletedAt: emptyItemTimes() };
+  if(!a && !b) return empty;
+  if(!a) return b;
+  if(!b) return a;
+  const itemDone = emptyItemState();
+  const itemCompletedAt = emptyItemTimes();
+  for(let i=0;i<SECTIONS.length;i++){
+    for(let j=0;j<SECTIONS[i].items.length;j++){
+      const done = !!(a.itemDone[i][j] || b.itemDone[i][j]);
+      itemDone[i][j] = done;
+      if(!done) continue;
+      const ta = a.itemCompletedAt[i][j];
+      const tb = b.itemCompletedAt[i][j];
+      if(ta && tb) itemCompletedAt[i][j] = new Date(ta) >= new Date(tb) ? ta : tb;
+      else itemCompletedAt[i][j] = ta || tb || null;
+    }
+  }
+  return { itemDone, itemCompletedAt };
+}
+
+function readLocalProgress(){
+  try{
+    if(typeof localStorage==='undefined') return null;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    return normalizeItemState(JSON.parse(raw));
+  }catch(e){ return null; }
+}
+
+function writeLocalProgress(){
+  try{
+    if(typeof localStorage!=='undefined')
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v:2, itemDone, itemCompletedAt }));
+  }catch(e){}
+}
+
+async function load(){
+  itemDone = emptyItemState();
+  itemCompletedAt = emptyItemTimes();
+  const fromLocal = readLocalProgress();
+  let fromEmbed = null;
+  try{
+    const r = await window.storage.get('aws_saa_progress');
+    if(r && r.value) fromEmbed = normalizeItemState(JSON.parse(r.value));
+  }catch(e){}
+  const merged = mergeItemProgress(fromLocal, fromEmbed);
+  itemDone = merged.itemDone;
+  itemCompletedAt = merged.itemCompletedAt;
+  render();
+}
+
+async function save(){
+  writeLocalProgress();
+  try{await window.storage.set('aws_saa_progress', JSON.stringify({ v:2, itemDone, itemCompletedAt }));}catch(e){}
+}
+
+function fmt(mins){
+  const t = Math.round(Number(mins) || 0);
+  const h = Math.floor(t / 60), m = t % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function startOfLocalDay(d){
+  const x = d instanceof Date ? d : new Date(d);
+  return new Date(x.getFullYear(), x.getMonth(), x.getDate());
+}
+
+function isCompletedLocalToday(iso){
+  if(!iso || typeof iso !== 'string') return false;
+  const t = new Date(iso);
+  if(isNaN(t.getTime())) return false;
+  return startOfLocalDay(t).getTime() === startOfLocalDay(new Date()).getTime();
+}
+
+function formatTodayHeading(){
+  const now = new Date();
+  const opts = { weekday:'long', month:'short', day:'numeric', year:'numeric' };
+  try{ return now.toLocaleDateString(undefined, opts); }
+  catch(e){
+    return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  }
+}
+
+function updateStats(){
+  let doneMins = 0, doneItems = 0, doneVideos = 0, doneCount = 0;
+  for(let i=0;i<SECTIONS.length;i++){
+    if(sectionComplete(i)) doneCount++;
+    for(let j=0;j<SECTIONS[i].items.length;j++){
+      if(!itemDone[i][j]) continue;
+      doneMins += itemWeightMins(i,j);
+      doneItems++;
+      if(SECTIONS[i].items[j].type === 'Video') doneVideos++;
+    }
+  }
+  const pct = TOTAL_MINS>0 ? Math.round(doneMins/TOTAL_MINS*100) : 0;
+  document.getElementById('s-done').textContent = `${doneCount} / ${SECTIONS.length}`;
+  document.getElementById('s-lessons').textContent = `${doneItems} / ${TOTAL_ITEMS}`;
+  document.getElementById('s-videos').textContent = `${doneVideos} / ${TOTAL_VIDEOS}`;
+  document.getElementById('s-hrs').textContent = fmt(doneMins);
+  document.getElementById('s-left').textContent = fmt(TOTAL_MINS-doneMins);
+  document.getElementById('s-pct').textContent = `${pct}%`;
+  document.getElementById('prog').style.width = pct+'%';
+
+  let todaySecs = 0, todayMins = 0, todayLessons = 0, todayVideos = 0;
+  for(let i=0;i<SECTIONS.length;i++){
+    const secHit = SECTIONS[i].items.some((_,j)=>itemDone[i][j] && isCompletedLocalToday(itemCompletedAt[i][j]));
+    if(secHit) todaySecs++;
+  }
+  for(let i=0;i<SECTIONS.length;i++){
+    for(let j=0;j<SECTIONS[i].items.length;j++){
+      if(!itemDone[i][j] || !isCompletedLocalToday(itemCompletedAt[i][j])) continue;
+      todayMins += itemWeightMins(i,j);
+      todayLessons++;
+      if(SECTIONS[i].items[j].type === 'Video') todayVideos++;
+    }
+  }
+  document.getElementById('t-secs').textContent = String(todaySecs);
+  document.getElementById('t-time').textContent = fmt(todayMins);
+  document.getElementById('t-lessons').textContent = String(todayLessons);
+  document.getElementById('t-videos').textContent = String(todayVideos);
+  const todayCoursePct = TOTAL_MINS > 0 ? Math.round(todayMins / TOTAL_MINS * 100) : 0;
+  const pctEl = document.getElementById('t-course-pct');
+  if(pctEl) pctEl.textContent = String(todayCoursePct);
+  const el = document.getElementById('today-date');
+  if(el) el.textContent = formatTodayHeading();
+}
+
+function toggleSection(i){
+  const s = SECTIONS[i];
+  if(sectionComplete(i)){
+    for(let j=0;j<s.items.length;j++){
+      itemDone[i][j] = false;
+      itemCompletedAt[i][j] = null;
+    }
+  }else{
+    const now = new Date().toISOString();
+    for(let j=0;j<s.items.length;j++){
+      if(itemDone[i][j]) continue;
+      itemDone[i][j] = true;
+      itemCompletedAt[i][j] = now;
+    }
+  }
+  save();
+  render();
+}
+
+function toggleItem(i,j){
+  if(itemDone[i][j]){
+    itemDone[i][j] = false;
+    itemCompletedAt[i][j] = null;
+  }else{
+    itemDone[i][j] = true;
+    itemCompletedAt[i][j] = new Date().toISOString();
+  }
+  save();
+  render();
+}
+
+function toggleOpen(i){
+  const content = document.getElementById('lec-'+i);
+  const chev = document.getElementById('chev-'+i);
+  if(openSections.has(i)){openSections.delete(i);content.classList.add('hidden');chev.classList.remove('open');}
+  else{openSections.add(i);content.classList.remove('hidden');chev.classList.add('open');}
+}
+
+function markAll(val){
+  if(val){
+    const now = new Date().toISOString();
+    for(let i=0;i<SECTIONS.length;i++){
+      for(let j=0;j<SECTIONS[i].items.length;j++){
+        if(itemDone[i][j]) continue;
+        itemDone[i][j] = true;
+        itemCompletedAt[i][j] = now;
+      }
+    }
+  }else{
+    for(let i=0;i<SECTIONS.length;i++){
+      for(let j=0;j<SECTIONS[i].items.length;j++){
+        itemDone[i][j] = false;
+        itemCompletedAt[i][j] = null;
+      }
+    }
+  }
+  save();
+  render();
+}
+
+function sectionDisplayOrder(){
+  return SECTIONS.map((_,i)=>i).sort((a,b)=>{
+    const ca = sectionComplete(a) ? 1 : 0, cb = sectionComplete(b) ? 1 : 0;
+    if(ca !== cb) return ca - cb;
+    return a - b;
+  });
+}
+
+function render(){
+  const list = document.getElementById('sections-list');
+  const checkSvg = '<svg class="check-icon" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const checkSvgSm = '<svg class="check-icon-inline" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const partialSvg = '<svg class="partial-icon" viewBox="0 0 10 10"><line x1="2" y1="5" x2="8" y2="5" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  list.innerHTML = sectionDisplayOrder().map(i=>{
+    const s = SECTIONS[i];
+    const allDone = sectionComplete(i);
+    const someDone = sectionSome(i);
+    const boxClass = allDone ? ' done' : (someDone ? ' partial' : '');
+    const isOpen = openSections.has(i);
+    const nLessonDone = s.items.filter((_,j)=>itemDone[i][j]).length;
+    const doneToday = s.items.some((_,j)=>itemDone[i][j] && isCompletedLocalToday(itemCompletedAt[i][j]));
+    return `<div class="section-card${doneToday?' done-today':''}" data-idx="${i}">
+      <div class="section-header" onclick="toggleOpen(${i})">
+        <div class="check-box${boxClass}" onclick="event.stopPropagation();toggleSection(${i})" role="button" tabindex="0" aria-label="Toggle all lessons in section">
+          ${checkSvg}
+          ${partialSvg}
+        </div>
+        <span class="section-title${allDone?' done-text':''}">${s.title}</span>
+        <span class="meta-tag">${nLessonDone}/${s.items.length}</span>
+        <span class="meta-tag">${fmt(s.mins)}</span>
+        <span class="chevron${isOpen?' open':''}" id="chev-${i}">▼</span>
+      </div>
+      <div class="lectures${isOpen?'':' hidden'}" id="lec-${i}">
+        ${s.items.map((it,j)=>{
+          const idone = itemDone[i][j];
+          return `<div class="lecture-row">
+          <div class="lec-check${idone?' done':''}" onclick="event.stopPropagation();toggleItem(${i},${j})" role="button" tabindex="0" aria-pressed="${idone}">
+            ${checkSvgSm}
+          </div>
+          <span class="lec-type">${it.type}</span>
+          <span class="lec-title-wrap"><span class="lec-title${idone?' done-text':''}">${it.title}</span></span>
+          <span class="lec-dur">${it.dur}</span>
+        </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+load();
+</script>
