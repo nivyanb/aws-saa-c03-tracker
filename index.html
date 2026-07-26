@@ -1,4 +1,9 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS SAA-C03 — Course Tracker</title>
 <style>
 :root{
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -255,7 +260,13 @@ body{
   .stats-today-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .section-card.done-today{border-left:2px solid var(--color-accent)}
+.check-box:focus-visible,.lec-check:focus-visible,.chevron:focus-visible,.btn-sm:focus-visible{
+  outline:2px solid var(--color-accent);
+  outline-offset:2px;
+}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <div class="header">
@@ -265,14 +276,14 @@ body{
 
   <div class="stats">
     <div class="stat"><div class="stat-label">Sections</div><div class="stat-val" id="s-done">0 / 33</div></div>
-    <div class="stat"><div class="stat-label">Lessons</div><div class="stat-val" id="s-lessons">0 / 0</div></div>
-    <div class="stat"><div class="stat-label">Videos</div><div class="stat-val" id="s-videos">0 / 0</div></div>
-    <div class="stat"><div class="stat-label">Hours done</div><div class="stat-val" id="s-hrs">0h 0m</div></div>
+    <div class="stat"><div class="stat-label">Lessons</div><div class="stat-val" id="s-lessons">0 / 398</div></div>
+    <div class="stat"><div class="stat-label">Videos</div><div class="stat-val" id="s-videos">0 / 379</div></div>
+    <div class="stat"><div class="stat-label">Hours done</div><div class="stat-val" id="s-hrs">0m</div></div>
     <div class="stat"><div class="stat-label">Hours left</div><div class="stat-val" id="s-left">27h 15m</div></div>
     <div class="stat"><div class="stat-label">Progress</div><div class="stat-val" id="s-pct">0%</div></div>
   </div>
 
-  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="prog-bar" id="prog-bar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="prog-fill" id="prog" style="width:0%"></div></div>
 
   <div class="stats-today">
     <div class="stats-today-head">
@@ -767,7 +778,36 @@ const SECTIONS = [
 ];
 
 const STORAGE_KEY = 'aws_saa_progress';
-const TOTAL_MINS = SECTIONS.reduce((a,s)=>a+s.mins,0);
+
+function durToSecs(d){
+  if(typeof d !== 'string') return 0;
+  const parts = d.trim().split(':');
+  if(parts.length < 2 || parts.length > 3) return 0;
+  let t = 0;
+  for(const p of parts){
+    const n = Number(p);
+    if(!Number.isFinite(n) || n < 0) return 0;
+    t = t * 60 + n;
+  }
+  return t;
+}
+
+// Real length of every item, in seconds. Items with no listed duration (quizzes)
+// absorb whatever the section's course-listed length leaves over after its timed
+// lectures, so section and course totals still match the course listing.
+const ITEM_SECS = SECTIONS.map(s=>{
+  const secs = s.items.map(it=>durToSecs(it.dur));
+  const untimed = [];
+  let known = 0;
+  secs.forEach((v,j)=>{ if(v > 0) known += v; else untimed.push(j); });
+  const rest = Math.round(s.mins * 60) - known;
+  if(untimed.length && rest > 0)
+    untimed.forEach(j=>{ secs[j] = rest / untimed.length; });
+  return secs;
+});
+const SECTION_SECS = ITEM_SECS.map(a=>a.reduce((x,y)=>x+y,0));
+const TOTAL_SECS = SECTION_SECS.reduce((a,b)=>a+b,0);
+const TOTAL_MINS = Math.round(TOTAL_SECS / 60);
 const TOTAL_ITEMS = SECTIONS.reduce((a,s)=>a+s.items.length,0);
 const TOTAL_VIDEOS = SECTIONS.reduce((a,s)=>a+s.items.filter(it=>it.type==='Video').length,0);
 let itemDone = [];
@@ -780,15 +820,29 @@ function emptyItemState(){
 function emptyItemTimes(){
   return SECTIONS.map(s=>s.items.map(()=>null));
 }
-function itemWeightMins(i,j){
-  const n = SECTIONS[i].items.length;
-  return n > 0 ? SECTIONS[i].mins / n : 0;
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+// Enter/Space must activate the custom checkbox and disclosure controls, which
+// are divs/spans rather than real buttons.
+function keyAct(e, fn){
+  if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
+    e.preventDefault();
+    e.stopPropagation();
+    fn();
+  }
+}
+
 function sectionComplete(i){
-  return SECTIONS[i].items.every((_,j)=>itemDone[i][j]);
+  return SECTIONS[i].items.length > 0 && SECTIONS[i].items.every((_,j)=>itemDone[i][j]);
 }
 function sectionSome(i){
   return SECTIONS[i].items.some((_,j)=>itemDone[i][j]);
+}
+
+function validStamp(x){
+  return typeof x === 'string' && x && !isNaN(Date.parse(x)) ? x : null;
 }
 
 function normalizeItemState(d){
@@ -805,16 +859,13 @@ function normalizeItemState(d){
       for(let i=0;i<SECTIONS.length;i++){
         const row = d.itemCompletedAt[i];
         if(!Array.isArray(row)) continue;
-        for(let j=0;j<SECTIONS[i].items.length;j++){
-          const x = row[j];
-          if(typeof x === 'string' && x) itemCompletedAt[i][j] = x;
-        }
+        for(let j=0;j<SECTIONS[i].items.length;j++) itemCompletedAt[i][j] = validStamp(row[j]);
       }
     }
   }else if(Array.isArray(d.checked)){
     for(let i=0;i<SECTIONS.length;i++){
       if(!d.checked[i]) continue;
-      const ca = Array.isArray(d.completedAt) && typeof d.completedAt[i] === 'string' ? d.completedAt[i] : null;
+      const ca = Array.isArray(d.completedAt) ? validStamp(d.completedAt[i]) : null;
       for(let j=0;j<SECTIONS[i].items.length;j++){
         itemDone[i][j] = true;
         itemCompletedAt[i][j] = ca;
@@ -841,7 +892,9 @@ function mergeItemProgress(a,b){
       if(!done) continue;
       const ta = a.itemCompletedAt[i][j];
       const tb = b.itemCompletedAt[i][j];
-      if(ta && tb) itemCompletedAt[i][j] = new Date(ta) >= new Date(tb) ? ta : tb;
+      // Keep the earliest completion: that is when the lesson was actually
+      // finished, and picking the later one would re-date old work into Today.
+      if(ta && tb) itemCompletedAt[i][j] = Date.parse(ta) <= Date.parse(tb) ? ta : tb;
       else itemCompletedAt[i][j] = ta || tb || null;
     }
   }
@@ -870,7 +923,7 @@ async function load(){
   const fromLocal = readLocalProgress();
   let fromEmbed = null;
   try{
-    const r = await window.storage.get('aws_saa_progress');
+    const r = await window.storage.get(STORAGE_KEY);
     if(r && r.value) fromEmbed = normalizeItemState(JSON.parse(r.value));
   }catch(e){}
   const merged = mergeItemProgress(fromLocal, fromEmbed);
@@ -881,13 +934,16 @@ async function load(){
 
 async function save(){
   writeLocalProgress();
-  try{await window.storage.set('aws_saa_progress', JSON.stringify({ v:2, itemDone, itemCompletedAt }));}catch(e){}
+  try{await window.storage.set(STORAGE_KEY, JSON.stringify({ v:2, itemDone, itemCompletedAt }));}catch(e){}
 }
 
-function fmt(mins){
-  const t = Math.round(Number(mins) || 0);
+function fmtMins(mins){
+  const t = Math.max(0, Math.round(Number(mins) || 0));
   const h = Math.floor(t / 60), m = t % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+function fmt(secs){
+  return fmtMins((Number(secs) || 0) / 60);
 }
 
 function startOfLocalDay(d){
@@ -911,48 +967,67 @@ function formatTodayHeading(){
   }
 }
 
+// "Today" is resolved at render time, so a page left open overnight would keep
+// crediting yesterday's work. Re-render when the local day rolls over.
+let lastRenderedDay = null;
+let dayRolloverTimer = null;
+function scheduleDayRollover(){
+  clearTimeout(dayRolloverTimer);
+  const now = new Date();
+  const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+  lastRenderedDay = startOfLocalDay(now).getTime();
+  dayRolloverTimer = setTimeout(render, Math.max(1000, nextDay - now + 1000));
+}
+
 function updateStats(){
-  let doneMins = 0, doneItems = 0, doneVideos = 0, doneCount = 0;
+  let doneSecs = 0, doneItems = 0, doneVideos = 0, doneCount = 0;
   for(let i=0;i<SECTIONS.length;i++){
     if(sectionComplete(i)) doneCount++;
     for(let j=0;j<SECTIONS[i].items.length;j++){
       if(!itemDone[i][j]) continue;
-      doneMins += itemWeightMins(i,j);
+      doneSecs += ITEM_SECS[i][j];
       doneItems++;
       if(SECTIONS[i].items[j].type === 'Video') doneVideos++;
     }
   }
-  const pct = TOTAL_MINS>0 ? Math.round(doneMins/TOTAL_MINS*100) : 0;
+  const pct = TOTAL_SECS>0 ? Math.round(doneSecs/TOTAL_SECS*100) : 0;
+  // Derive the remainder from the displayed total so done + left always add up.
+  const doneMins = Math.round(doneSecs / 60);
   document.getElementById('s-done').textContent = `${doneCount} / ${SECTIONS.length}`;
   document.getElementById('s-lessons').textContent = `${doneItems} / ${TOTAL_ITEMS}`;
   document.getElementById('s-videos').textContent = `${doneVideos} / ${TOTAL_VIDEOS}`;
-  document.getElementById('s-hrs').textContent = fmt(doneMins);
-  document.getElementById('s-left').textContent = fmt(TOTAL_MINS-doneMins);
+  document.getElementById('s-hrs').textContent = fmtMins(doneMins);
+  document.getElementById('s-left').textContent = fmtMins(TOTAL_MINS-doneMins);
   document.getElementById('s-pct').textContent = `${pct}%`;
   document.getElementById('prog').style.width = pct+'%';
+  const bar = document.getElementById('prog-bar');
+  if(bar && bar.setAttribute) bar.setAttribute('aria-valuenow', String(pct));
 
-  let todaySecs = 0, todayMins = 0, todayLessons = 0, todayVideos = 0;
+  let todaySections = 0, todayTimeSecs = 0, todayLessons = 0, todayVideos = 0;
   for(let i=0;i<SECTIONS.length;i++){
-    const secHit = SECTIONS[i].items.some((_,j)=>itemDone[i][j] && isCompletedLocalToday(itemCompletedAt[i][j]));
-    if(secHit) todaySecs++;
+    // Sections *finished* today, matching the meaning of the headline stat.
+    const secHit = sectionComplete(i)
+      && SECTIONS[i].items.some((_,j)=>itemDone[i][j] && isCompletedLocalToday(itemCompletedAt[i][j]));
+    if(secHit) todaySections++;
   }
   for(let i=0;i<SECTIONS.length;i++){
     for(let j=0;j<SECTIONS[i].items.length;j++){
       if(!itemDone[i][j] || !isCompletedLocalToday(itemCompletedAt[i][j])) continue;
-      todayMins += itemWeightMins(i,j);
+      todayTimeSecs += ITEM_SECS[i][j];
       todayLessons++;
       if(SECTIONS[i].items[j].type === 'Video') todayVideos++;
     }
   }
-  document.getElementById('t-secs').textContent = String(todaySecs);
-  document.getElementById('t-time').textContent = fmt(todayMins);
+  document.getElementById('t-secs').textContent = String(todaySections);
+  document.getElementById('t-time').textContent = fmt(todayTimeSecs);
   document.getElementById('t-lessons').textContent = String(todayLessons);
   document.getElementById('t-videos').textContent = String(todayVideos);
-  const todayCoursePct = TOTAL_MINS > 0 ? Math.round(todayMins / TOTAL_MINS * 100) : 0;
+  const todayCoursePct = TOTAL_SECS > 0 ? Math.round(todayTimeSecs / TOTAL_SECS * 100) : 0;
   const pctEl = document.getElementById('t-course-pct');
   if(pctEl) pctEl.textContent = String(todayCoursePct);
   const el = document.getElementById('today-date');
   if(el) el.textContent = formatTodayHeading();
+  scheduleDayRollover();
 }
 
 function toggleSection(i){
@@ -989,11 +1064,21 @@ function toggleItem(i,j){
 function toggleOpen(i){
   const content = document.getElementById('lec-'+i);
   const chev = document.getElementById('chev-'+i);
-  if(openSections.has(i)){openSections.delete(i);content.classList.add('hidden');chev.classList.remove('open');}
-  else{openSections.add(i);content.classList.remove('hidden');chev.classList.add('open');}
+  const open = !openSections.has(i);
+  if(open) openSections.add(i); else openSections.delete(i);
+  if(content) content.classList.toggle('hidden', !open);
+  if(chev){
+    chev.classList.toggle('open', open);
+    chev.setAttribute('aria-expanded', String(open));
+  }
 }
 
 function markAll(val){
+  if(!val){
+    const anyDone = SECTIONS.some((s,i)=>s.items.some((_,j)=>itemDone[i][j]));
+    if(anyDone && typeof confirm === 'function'
+       && !confirm('Clear all progress? This cannot be undone.')) return;
+  }
   if(val){
     const now = new Date().toISOString();
     for(let i=0;i<SECTIONS.length;i++){
@@ -1025,6 +1110,10 @@ function sectionDisplayOrder(){
 
 function render(){
   const list = document.getElementById('sections-list');
+  // Every toggle rebuilds the list, so remember which control was focused and
+  // put focus back on it afterwards.
+  const active = document.activeElement;
+  const focusKey = active && active.dataset ? active.dataset.fk : null;
   const checkSvg = '<svg class="check-icon" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const checkSvgSm = '<svg class="check-icon-inline" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#0a0a0b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const partialSvg = '<svg class="partial-icon" viewBox="0 0 10 10"><line x1="2" y1="5" x2="8" y2="5" stroke="#6ee7b7" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -1038,32 +1127,54 @@ function render(){
     const doneToday = s.items.some((_,j)=>itemDone[i][j] && isCompletedLocalToday(itemCompletedAt[i][j]));
     return `<div class="section-card${doneToday?' done-today':''}" data-idx="${i}">
       <div class="section-header" onclick="toggleOpen(${i})">
-        <div class="check-box${boxClass}" onclick="event.stopPropagation();toggleSection(${i})" role="button" tabindex="0" aria-label="Toggle all lessons in section">
+        <div class="check-box${boxClass}" data-fk="s${i}" role="checkbox" tabindex="0"
+             aria-checked="${allDone?'true':(someDone?'mixed':'false')}"
+             aria-label="Mark section complete: ${esc(s.title)}"
+             onclick="event.stopPropagation();toggleSection(${i})"
+             onkeydown="keyAct(event,()=>toggleSection(${i}))">
           ${checkSvg}
           ${partialSvg}
         </div>
-        <span class="section-title${allDone?' done-text':''}">${s.title}</span>
+        <span class="section-title${allDone?' done-text':''}">${esc(s.title)}</span>
         <span class="meta-tag">${nLessonDone}/${s.items.length}</span>
-        <span class="meta-tag">${fmt(s.mins)}</span>
-        <span class="chevron${isOpen?' open':''}" id="chev-${i}">▼</span>
+        <span class="meta-tag">${fmt(SECTION_SECS[i])}</span>
+        <span class="chevron${isOpen?' open':''}" id="chev-${i}" data-fk="c${i}" role="button" tabindex="0"
+              aria-expanded="${isOpen}" aria-controls="lec-${i}"
+              aria-label="Show lessons in ${esc(s.title)}"
+              onclick="event.stopPropagation();toggleOpen(${i})"
+              onkeydown="keyAct(event,()=>toggleOpen(${i}))">▼</span>
       </div>
       <div class="lectures${isOpen?'':' hidden'}" id="lec-${i}">
         ${s.items.map((it,j)=>{
           const idone = itemDone[i][j];
           return `<div class="lecture-row">
-          <div class="lec-check${idone?' done':''}" onclick="event.stopPropagation();toggleItem(${i},${j})" role="button" tabindex="0" aria-pressed="${idone}">
+          <div class="lec-check${idone?' done':''}" data-fk="i${i}-${j}" role="checkbox" tabindex="0"
+               aria-checked="${idone}" aria-label="${esc(it.title)}"
+               onclick="event.stopPropagation();toggleItem(${i},${j})"
+               onkeydown="keyAct(event,()=>toggleItem(${i},${j}))">
             ${checkSvgSm}
           </div>
-          <span class="lec-type">${it.type}</span>
-          <span class="lec-title-wrap"><span class="lec-title${idone?' done-text':''}">${it.title}</span></span>
-          <span class="lec-dur">${it.dur}</span>
+          <span class="lec-type">${esc(it.type)}</span>
+          <span class="lec-title-wrap"><span class="lec-title${idone?' done-text':''}">${esc(it.title)}</span></span>
+          <span class="lec-dur">${it.dur ? esc(it.dur) : fmt(ITEM_SECS[i][j])}</span>
         </div>`;
         }).join('')}
       </div>
     </div>`;
   }).join('');
+  if(focusKey && list.querySelector){
+    const restored = list.querySelector(`[data-fk="${focusKey}"]`);
+    if(restored) restored.focus();
+  }
   updateStats();
 }
 
+// A sleeping machine can miss the rollover timer, so re-check on wake/focus too.
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && lastRenderedDay !== startOfLocalDay(new Date()).getTime()) render();
+});
+
 load();
 </script>
+</body>
+</html>
